@@ -136,3 +136,17 @@ After a change is verified in Docker and pushed:
 | Plan fully shipped | Move plan to `docs/archive/` |
 | Any code change | Verify in Docker, update docs, commit (explicit staging) + push |
 | Deploying | Generate the Nginx deploy command, hand it to the user — don't run it yourself |
+
+## Helgars-servern
+
+Sedan 2026-08-26 finns en SSH-nyckel till **`noa@192.168.242.2`** — servern
+bakom `*.helgars.se`, som kör nginx + systemd, inte Docker. Inget i det här
+projektet deployas dit, men tillgången finns, och den är villkorad:
+
+- **Fråga Noa om lov före varje kommando som körs där.** Varje gång, även
+  läsande. Att nyckeln finns är inget stående medgivande.
+- **Noa kopplar upp VPN:et manuellt.** Svarar SSH inte är det den första
+  förklaringen — fråga, dra inte slutsatsen att servern är nere.
+- `sudo` kräver lösenord där, så allt som behöver root måste Noa köra.
+
+Reglerna i sin helhet står i den globala `CLAUDE.md`.
