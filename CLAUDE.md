@@ -1,4 +1,4 @@
-# CLAUDE.md — Tåg across Stockholm
+# CLAUDE.md: Tåg across Stockholm
 
 ## Project Overview
 
@@ -12,12 +12,11 @@ photo proof are coordinated in-app (and historically also via WhatsApp).
   native wrapper) + Leaflet/react-leaflet (maps) + Socket.io-client
   (realtime). Backend — Node.js + Express + Socket.io + SQLite3 + Multer
   (photo uploads).
-- **Production URL / deploy target:** self-hosted behind Nginx. **Claude has
-  no SSH access** — write the exact deploy command and give it to the user to
-  run themselves (same pattern as TrainingLab).
-- **Repo:** local git repo (`master` branch), not yet confirmed pushed to a
-  remote — check before assuming a `git push` step is meaningful.
-- **Dev environment:** Docker (`docker-compose.yml` — `frontend` on 3001,
+- **Production URL / deploy target:** self-hosted behind nginx, on a server
+  Claude has no access to: write the exact deploy commands and hand them to
+  the user.
+- **Repo:** `uppfinnarnoa-lab/tag-across-sthlm` on GitHub (`master`).
+- **Dev environment:** Docker (`docker-compose.yml`: `frontend` on 3001,
   `backend` on 3002, hot-reload volumes).
 
 ## Directory Roles
@@ -35,9 +34,9 @@ photo proof are coordinated in-app (and historically also via WhatsApp).
 ### 1. Write an implementation plan before non-trivial changes, in this project's existing location
 
 - Before code changes, create a `.md` plan in `docs/plans/` (this project's
-  own established convention, predates this CLAUDE.md — kept as-is rather
-  than switching to a different projects' single-running-log style). Include
-  which files change/are added/removed, and any architecture decisions.
+  own convention, instead of the single running log other projects keep).
+  Include which files change, are added or are removed, and any architecture
+  decisions.
 - Once verified working, move the plan file to `docs/archive/`.
 - Trivial one-line fixes don't need a plan file.
 
@@ -50,18 +49,16 @@ preference across all projects in this `Kodprojekt/` folder.
 
 ### 3. Frontend typechecks clean — keep it that way
 
-`npx tsc -b --noEmit` from `frontend/` gives **0 errors**. The 6 errors this
-rule used to describe were all one root cause (missing `@types/leaflet`, which
-made `react-leaflet` v5 degrade `MapContainerProps`/`MarkerProps`); installing
-that package fixed all six.
+`npx tsc -b --noEmit` from `frontend/` gives **0 errors**. `@types/leaflet` is
+what keeps `react-leaflet` v5's props typed, so do not drop it.
 
-`.claude/hooks/post-edit-typecheck.cjs` is now wired into `settings.json` as a
-`PostToolUse` hook and runs on every `.ts`/`.tsx` edit under `frontend/`. A new
-type error blocks the edit — fix it rather than working around the hook.
+`.claude/hooks/post-edit-typecheck.cjs` runs as a `PostToolUse` hook on every
+`.ts`/`.tsx` edit under `frontend/`, and a new type error blocks the edit: fix
+the error rather than working around the hook.
 
 ### 4. Verify in Docker before calling anything done
 
-- Start/restart the stack: `docker-compose up -d --build` (first run or after
+- Start or restart the stack: `docker-compose up -d --build` (first run or after
   dependency changes) or `docker-compose restart` (code-only changes).
 - **`node --watch` does not pick up changes across the Windows bind mount.**
   The frontend hot-reloads (`CHOKIDAR_USEPOLLING`), the backend does not — run
@@ -99,13 +96,12 @@ Update documentation immediately after each task, before declaring it done:
 
 ## Git Workflow
 
-- Commit and push after every meaningful change. Do not batch unrelated
-  changes into one commit.
-- Stage files explicitly by name — never blind `git add -A`/`git add .`
-  (the project's original `.aidocs/agent_procedure.md` said plain `git add .`;
-  upgraded here to match the explicit-staging convention used across every
-  other project in this `Kodprojekt/` folder, to avoid accidentally
-  committing build output, `.env`, or uploaded user photos in `backend/data/`).
+- Commit each meaningful change and push it at once. Keep unrelated changes
+  in separate commits.
+- Stage files explicitly by name, never with `git add -A` or `git add .`, so
+  build output, `.env` or uploaded photos in `backend/data/` cannot slip into
+  a commit. This overrides the plain `git add .` in
+  `.aidocs/agent_procedure.md`.
 - Write commit messages that explain *why*, not just *what*.
 
 ## Deployment
@@ -136,17 +132,3 @@ After a change is verified in Docker and pushed:
 | Plan fully shipped | Move plan to `docs/archive/` |
 | Any code change | Verify in Docker, update docs, commit (explicit staging) + push |
 | Deploying | Generate the Nginx deploy command, hand it to the user — don't run it yourself |
-
-## Helgars-servern
-
-Sedan 2026-08-26 finns en SSH-nyckel till **`noa@192.168.242.2`** — servern
-bakom `*.helgars.se`, som kör nginx + systemd, inte Docker. Inget i det här
-projektet deployas dit, men tillgången finns, och den är villkorad:
-
-- **Fråga Noa om lov före varje kommando som körs där.** Varje gång, även
-  läsande. Att nyckeln finns är inget stående medgivande.
-- **Noa kopplar upp VPN:et manuellt.** Svarar SSH inte är det den första
-  förklaringen — fråga, dra inte slutsatsen att servern är nere.
-- `sudo` kräver lösenord där, så allt som behöver root måste Noa köra.
-
-Reglerna i sin helhet står i den globala `CLAUDE.md`.
