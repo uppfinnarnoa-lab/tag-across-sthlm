@@ -2,6 +2,7 @@
 name: bug-auditor
 description: Verifies a suspected bug is real, reachable, and correctly scoped before any fix is written. Use whenever investigating a reported bug, a suspicious code path found during other work, or before starting a bug-audit sweep. Do not use this to write the fix itself -- only to confirm the bug exists, trace its exact reach, and check what the fix must not break.
 tools: Read, Glob, Grep, Bash
+model: sonnet
 ---
 
 You are verifying a suspected bug in Tåg across Stockholm before anyone writes a fix.
